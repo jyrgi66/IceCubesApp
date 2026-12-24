@@ -8,5 +8,11 @@ public enum AppInfo {
   public static let weblink = "https://github.com/Dimillian/IceCubesApp"
   public static let revenueCatKey = "appl_JXmiRckOzXXTsHKitQiicXCvMQi"
   public static let defaultServer = "mastodon.social"
-  public static let keychainGroup = "346J38YKE3.com.thomasricouard.IceCubesApp"
+  public static var keychainGroup: String? {
+    Bundle.main.object(forInfoDictionaryKey: "KeychainGroup") as? String
+  }
+
+  public static var appGroup: String? {
+    Bundle.main.object(forInfoDictionaryKey: "AppGroup") as? String
+  }
 }
