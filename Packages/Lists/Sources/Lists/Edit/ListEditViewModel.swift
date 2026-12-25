@@ -106,10 +106,12 @@ import SwiftUI
           offset: nil,
           following: nil),
         forceVersion: .v2)
-      let relationships: [Relationship] =
-        try await client.get(endpoint: Accounts.relationships(ids: results.accounts.map(\.id)))
-      searchedRelationships = relationships.reduce(into: [String: Relationship]()) {
-        $0[$1.id] = $1
+      if !results.accounts.isEmpty {
+        let relationships: [Relationship] =
+          try await client.get(endpoint: Accounts.relationships(ids: results.accounts.map(\.id)))
+        searchedRelationships = relationships.reduce(into: [String: Relationship]()) {
+          $0[$1.id] = $1
+        }
       }
       searchedAccounts = results.accounts
       isSearching = false

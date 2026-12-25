@@ -108,9 +108,11 @@ public enum AccountsListMode {
         (accounts, link) = try await client.getWithLink(endpoint: Accounts.muteList(maxId: nil))
       }
       nextPageId = link?.maxId
-      relationships = try await client.get(
-        endpoint:
-          Accounts.relationships(ids: accounts.map(\.id)))
+      if !accounts.isEmpty {
+        relationships = try await client.get(
+          endpoint:
+            Accounts.relationships(ids: accounts.map(\.id)))
+      }
       state = .display(
         accounts: accounts,
         relationships: relationships,
@@ -155,10 +157,11 @@ public enum AccountsListMode {
     }
 
     accounts.append(contentsOf: newAccounts)
-    let newRelationships: [Relationship] =
-      try await client.get(endpoint: Accounts.relationships(ids: newAccounts.map(\.id)))
-
-    relationships.append(contentsOf: newRelationships)
+    if !newAccounts.isEmpty {
+      let newRelationships: [Relationship] =
+        try await client.get(endpoint: Accounts.relationships(ids: newAccounts.map(\.id)))
+      relationships.append(contentsOf: newRelationships)
+    }
     self.nextPageId = link?.maxId
     state = .display(
       accounts: accounts,
@@ -178,13 +181,15 @@ public enum AccountsListMode {
           offset: nil,
           following: true),
         forceVersion: .v2)
-      let relationships: [Relationship] =
-        try await client.get(endpoint: Accounts.relationships(ids: results.accounts.map(\.id)))
-      results.relationships = relationships
+      if !results.accounts.isEmpty {
+        let relationships: [Relationship] =
+          try await client.get(endpoint: Accounts.relationships(ids: results.accounts.map(\.id)))
+        results.relationships = relationships
+      }
       withAnimation {
         state = .display(
           accounts: results.accounts,
-          relationships: relationships,
+          relationships: results.relationships,
           nextPageState: .none)
       }
     } catch {}

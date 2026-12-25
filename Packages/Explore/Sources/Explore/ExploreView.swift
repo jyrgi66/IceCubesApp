@@ -183,8 +183,10 @@ extension ExploreView {
       trendingStatuses = data.trendingStatuses
       trendingLinks = data.trendingLinks
 
-      suggestedAccountsRelationShips = try await client.get(
-        endpoint: Accounts.relationships(ids: suggestedAccounts.map(\.id)))
+      if !suggestedAccounts.isEmpty {
+        suggestedAccountsRelationShips = try await client.get(
+          endpoint: Accounts.relationships(ids: suggestedAccounts.map(\.id)))
+      }
       withAnimation {
         isLoaded = true
       }
@@ -224,9 +226,11 @@ extension ExploreView {
           offset: nil,
           following: nil),
         forceVersion: .v2)
-      let relationships: [Relationship] =
-        try await client.get(endpoint: Accounts.relationships(ids: results.accounts.map(\.id)))
-      results.relationships = relationships
+      if !results.accounts.isEmpty {
+        let relationships: [Relationship] =
+          try await client.get(endpoint: Accounts.relationships(ids: results.accounts.map(\.id)))
+        results.relationships = relationships
+      }
       withAnimation {
         self.results[searchQuery] = results
         isSearching = false
@@ -258,7 +262,7 @@ extension ExploreView {
           offset: offset,
           following: nil),
         forceVersion: .v2)
-      if type == .accounts {
+      if type == .accounts, !newPageResults.accounts.isEmpty {
         let relationships: [Relationship] =
           try await client.get(
             endpoint: Accounts.relationships(ids: newPageResults.accounts.map(\.id)))
