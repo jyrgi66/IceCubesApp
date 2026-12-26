@@ -9,6 +9,12 @@
             "value" : ""
           }
         },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ""
+          }
+        },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
@@ -933,6 +939,12 @@
     },
     "%lld. " : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12107,6 +12119,24 @@
     "account.detail.collections-n-accounts %lld" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Konto"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Konten"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -20851,6 +20881,12 @@
     },
     "Adds @ and # keys directly on the keyboard for faster mentions and hashtags." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fügt die Tasten @ und # direkt zur Tastatur hinzu, für schnellere Erwähnungen und Hashtags."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -30415,6 +30451,12 @@
     },
     "Fetches all new timeline posts (up to 800) instead of only the latest 40 + manually loading the gap." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lädt alle neuen Timeline-Beiträge (bis zu 800) statt nur die neuesten 40 und lädt die Lücke manuell nach."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -32863,6 +32905,12 @@
     },
     "Full timeline fetch" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vollständiger Timeline-Abruf"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -35065,6 +35113,12 @@
     },
     "Keeps your home timeline up to date in real time using streaming when available. Disable in case of performance issues." : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hält deine Home-Timeline per Streaming (sofern verfügbar) in Echtzeit aktuell. Bei Performance-Problemen deaktivieren."
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -37899,6 +37953,12 @@
     },
     "Metrics" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statistiken"
+          }
+        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -38531,6 +38591,12 @@
     "notifications.content-filter.moderatedAccounts" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderierte Konten"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -38578,6 +38644,12 @@
     "notifications.content-filter.moderatedAccounts.subtitle" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durch Server-Moderatoren eingeschränkt"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -38744,6 +38816,12 @@
     "notifications.content-filter.newAccounts.subtitle" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In den letzten 30 Tagen erstellt"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -38910,6 +38988,12 @@
     "notifications.content-filter.peopleNotFollowingYou.subtitle" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Und folgen dir seit weniger als 3 Tagen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -39076,6 +39160,12 @@
     "notifications.content-filter.peopleYouDontFollow.subtitle" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bis du sie manuell genehmigst"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -39242,6 +39332,12 @@
     "notifications.content-filter.privateMentions.subtitle" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es sei denn, es ist eine Antwort auf deine eigene Erwähnung oder du folgst dem Absender"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -39408,6 +39504,12 @@
     "notifications.content-filter.select" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auswählen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -39455,6 +39557,12 @@
     "notifications.content-filter.select-all" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle auswählen"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -40217,6 +40325,12 @@
     "notifications.label.added-to-collection" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hat dich zu einer Sammlung hinzugefügt"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -40228,6 +40342,12 @@
     "notifications.label.added-to-collection.push" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "👥 Hat dich zu einer Sammlung hinzugefügt: "
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -40239,6 +40359,12 @@
     "notifications.label.collection-update" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hat eine Sammlung aktualisiert, in der du bist"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -40250,6 +40376,12 @@
     "notifications.label.collection-update.push" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "👥 Sammlung aktualisiert: "
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -42382,6 +42514,12 @@
     "notifications.menu-title.added-to-collection" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu Sammlung hinzugefügt"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -42393,6 +42531,12 @@
     "notifications.menu-title.collection-update" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sammlung aktualisiert"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -50288,6 +50432,12 @@
     "settings.display.avatarAnimated" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Animierte Profilbilder und Header"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -56576,6 +56726,12 @@
     "settings.other.animate-emojis" : {
       "extractionState" : "manual",
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Animierte Emojis aktivieren"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -83812,6 +83968,12 @@
     },
     "timeline.filter.hide-posts-from-bots" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beiträge von Bots ausblenden"
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
@@ -83866,8 +84028,8 @@
         },
         "de" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Hide posts with media"
+            "state" : "translated",
+            "value" : "Beiträge mit Medien ausblenden"
           }
         },
         "en" : {
