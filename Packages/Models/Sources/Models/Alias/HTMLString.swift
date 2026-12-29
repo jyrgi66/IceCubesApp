@@ -3,7 +3,7 @@ import SwiftSoup
 import SwiftUI
 
 private enum CodingKeys: CodingKey {
-  case htmlValue, asMarkdown, asRawText, statusesURLs, links, hadTrailingTags
+  case htmlValue, asMarkdown, asRawText, statusesURLs, links, hadTrailingTags, trailingTagNames
 }
 
 public struct HTMLString: Codable, Equatable, Hashable, @unchecked Sendable {
@@ -13,6 +13,9 @@ public struct HTMLString: Codable, Equatable, Hashable, @unchecked Sendable {
   public var statusesURLs = [URL]()
   public private(set) var links = [Link]()
   public private(set) var hadTrailingTags = false
+  /// Original-cased names of the removed trailing tags, as they appeared in
+  /// the status HTML. The API returns lowercased names in `Status.tags`.
+  public private(set) var trailingTagNames: [String] = []
 
   public var asSafeMarkdownAttributedString: AttributedString = .init()
   private var main_regex: NSRegularExpression?
@@ -32,6 +35,7 @@ public struct HTMLString: Codable, Equatable, Hashable, @unchecked Sendable {
         statusesURLs = try container.decode([URL].self, forKey: .statusesURLs)
         links = try container.decode([Link].self, forKey: .links)
         hadTrailingTags = (try? container.decode(Bool.self, forKey: .hadTrailingTags)) ?? false
+        trailingTagNames = (try? container.decode([String].self, forKey: .trailingTagNames)) ?? []
       } catch {
         htmlValue = ""
       }
@@ -134,6 +138,7 @@ public struct HTMLString: Codable, Equatable, Hashable, @unchecked Sendable {
     try container.encode(statusesURLs, forKey: .statusesURLs)
     try container.encode(links, forKey: .links)
     try container.encode(hadTrailingTags, forKey: .hadTrailingTags)
+    try container.encode(trailingTagNames, forKey: .trailingTagNames)
   }
 
   private mutating func removeTrailingTags(doc: SwiftSoup.Document) {
@@ -153,37 +158,41 @@ public struct HTMLString: Codable, Equatable, Hashable, @unchecked Sendable {
 
     // Inspect original HTML last paragraph to ensure it is hashtags-only
     // and not a quote-inline. This avoids regex backtracking on large inputs.
-    let isLastParagraphTagsOnly: Bool = {
+    // Also collects the original-cased tag names for display.
+    let trailingNames: [String]? = {
       do {
         let paras = try doc.select("p:not(.quote-inline)")
-        guard let lastP = paras.array().last else { return false }
-        var hasAtLeastOneHashtag = false
+        guard let lastP = paras.array().last else { return nil }
+        var names: [String] = []
         for child in lastP.getChildNodes() {
           let name = child.nodeName()
           if name == "#text" {
             // Allow whitespace-only text
             let txt = child.description.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !txt.isEmpty { return false }
+            if !txt.isEmpty { return nil }
           } else if name == "a" {
             // Accept only anchors that look like hashtag links
             let cls = (try? child.attr("class")) ?? ""
-            if !cls.contains("hashtag") { return false }
-            hasAtLeastOneHashtag = true
+            if !cls.contains("hashtag") { return nil }
+            let rawText = (child as? SwiftSoup.Element).flatMap { try? $0.text() } ?? ""
+            let text = (try? Entities.unescape(rawText)) ?? rawText
+            names.append(text.hasPrefix("#") ? String(text.dropFirst()) : text)
           } else {
             // Any other element means mixed content
-            return false
+            return nil
           }
         }
-        return hasAtLeastOneHashtag
+        return names.isEmpty ? nil : names
       } catch {
-        return false
+        return nil
       }
     }()
 
-    guard isLastParagraphTagsOnly else { return }
+    guard let trailingNames else { return }
 
     // Remove the last non-empty paragraph from both markdown and raw text
     hadTrailingTags = true
+    trailingTagNames = trailingNames
     let updatedMarkdownParagraphs = Array(paragraphs.prefix(lastIndex))
     asMarkdown = updatedMarkdownParagraphs.joined(separator: "\n\n")
 
@@ -193,6 +202,12 @@ public struct HTMLString: Codable, Equatable, Hashable, @unchecked Sendable {
       let updatedRawParagraphs = Array(rawParagraphs.prefix(lastIndex))
       asRawText = updatedRawParagraphs.joined(separator: "\n\n")
     }
+  }
+
+  /// Returns the original-cased name of a trailing tag as it appeared in the
+  /// status HTML, falling back to the (lowercased) server-provided name.
+  public func originalName(forTagNamed tagName: String) -> String {
+    trailingTagNames.first { $0.lowercased() == tagName.lowercased() } ?? tagName
   }
 
   /// Collects the raw text content of a node and its descendants, preserving

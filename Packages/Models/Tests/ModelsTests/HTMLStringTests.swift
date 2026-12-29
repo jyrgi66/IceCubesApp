@@ -191,6 +191,7 @@ func testHTMLStringInit_trailingHashtags() throws {
   #expect(true == htmlString.hadTrailingTags)
   #expect("This is a test post" == htmlString.asMarkdown)
   #expect(2 == htmlString.links.count) // Links are still tracked even though hashtags are removed
+  #expect(["swift", "ios"] == htmlString.trailingTagNames)
   
   // Test that inline hashtags are NOT removed
   let inlineHashtagContent = "\"<p>This is a <a href=\\\"https://mastodon.social/tags/swift\\\" class=\\\"mention hashtag\\\" rel=\\\"tag\\\">#<span>swift</span></a> test post</p>\""
@@ -199,6 +200,7 @@ func testHTMLStringInit_trailingHashtags() throws {
   #expect(false == htmlString2.hadTrailingTags)
   #expect("This is a [#swift](https://mastodon.social/tags/swift) test post" == htmlString2.asMarkdown)
   #expect(1 == htmlString2.links.count)
+  #expect(htmlString2.trailingTagNames.isEmpty)
   
   // Test multiple hashtags at the end (like the real example from Mastodon)
   let multipleHashtagsContent = "\"<p>An illustration by Pulitzer-winning political cartoonist Ann Telnaes.</p><p>PS: Fuck Washington Post for forcing her out to appease Trump.</p><p><a href=\\\"https://sfba.social/tags/cartoon\\\" class=\\\"mention hashtag\\\" rel=\\\"nofollow noopener\\\" target=\\\"_blank\\\">#<span>cartoon</span></a> <a href=\\\"https://sfba.social/tags/politicalCartoon\\\" class=\\\"mention hashtag\\\" rel=\\\"nofollow noopener\\\" target=\\\"_blank\\\">#<span>politicalCartoon</span></a> <a href=\\\"https://sfba.social/tags/kakistocracy\\\" class=\\\"mention hashtag\\\" rel=\\\"nofollow noopener\\\" target=\\\"_blank\\\">#<span>kakistocracy</span></a> <a href=\\\"https://sfba.social/tags/Trump\\\" class=\\\"mention hashtag\\\" rel=\\\"nofollow noopener\\\" target=\\\"_blank\\\">#<span>Trump</span></a> <a href=\\\"https://sfba.social/tags/TrumpEpstein\\\" class=\\\"mention hashtag\\\" rel=\\\"nofollow noopener\\\" target=\\\"_blank\\\">#<span>TrumpEpstein</span></a></p>\""
@@ -207,6 +209,12 @@ func testHTMLStringInit_trailingHashtags() throws {
   #expect(true == htmlString3.hadTrailingTags)
   #expect("An illustration by Pulitzer-winning political cartoonist Ann Telnaes.\n\nPS: Fuck Washington Post for forcing her out to appease Trump." == htmlString3.asMarkdown)
   #expect(5 == htmlString3.links.count) // All hashtag links should still be tracked
+  #expect(
+    ["cartoon", "politicalCartoon", "kakistocracy", "Trump", "TrumpEpstein"]
+      == htmlString3.trailingTagNames)
+  #expect("Trump" == htmlString3.originalName(forTagNamed: "trump"))
+  #expect("politicalCartoon" == htmlString3.originalName(forTagNamed: "PoliticalCartoon"))
+  #expect("unknown" == htmlString3.originalName(forTagNamed: "unknown"))
   
   // Test that mixed content in last paragraph is NOT removed
   let mixedContent = "\"<p>This is a test</p><p>Check out <a href=\\\"https://example.com\\\">this link</a> and <a href=\\\"https://mastodon.social/tags/swift\\\" class=\\\"mention hashtag\\\" rel=\\\"tag\\\">#<span>swift</span></a></p>\""
@@ -215,4 +223,50 @@ func testHTMLStringInit_trailingHashtags() throws {
   #expect(false == htmlString4.hadTrailingTags) // Mixed content, so tags are not removed
   #expect("This is a test\n\nCheck out [this link](https://example.com) and [#swift](https://mastodon.social/tags/swift)" == htmlString4.asMarkdown)
   #expect(2 == htmlString4.links.count)
+  #expect(htmlString4.trailingTagNames.isEmpty)
+}
+
+@Test
+func testHTMLStringInit_trailingHashtagsCapitalization() throws {
+  let decoder = JSONDecoder()
+
+  // The API returns lowercased tag names in Status.tags, but the status HTML
+  // keeps the original capitalization, which is what should be displayed.
+  let html =
+    "<p>In a text the #HashTag keeps capitalized. At the end not:</p><p><a href=\"https://mastodon.social/tags/hashtag\" class=\"mention hashtag\" rel=\"tag\">#<span>HashTag</span></a></p>"
+  let content = try JSONEncoder().encode(html)
+  let htmlString = try decoder.decode(HTMLString.self, from: content)
+  #expect(true == htmlString.hadTrailingTags)
+  #expect(["HashTag"] == htmlString.trailingTagNames)
+  #expect("HashTag" == htmlString.originalName(forTagNamed: "hashtag"))
+  #expect("HashTag" == htmlString.originalName(forTagNamed: "Hashtag"))
+  #expect("other" == htmlString.originalName(forTagNamed: "other"))
+
+  // The original-cased names survive encoding/decoding (cached statuses).
+  let encoded = try JSONEncoder().encode(htmlString)
+  let decoded = try decoder.decode(HTMLString.self, from: encoded)
+  #expect(true == decoded.hadTrailingTags)
+  #expect(["HashTag"] == decoded.trailingTagNames)
+}
+
+@Test
+func testHTMLStringInit_trailingHashtagsRealWorldPayload() throws {
+  let decoder = JSONDecoder()
+
+  // Real GoToSocial payload (hi.jyrgi.de): an inline hashtag and the same
+  // hashtag alone in the last paragraph. The API returns the tag lowercased
+  // in `tags`, the HTML keeps the original capitalization.
+  let html =
+    "<p><span class=\"h-card\"><a href=\"https://hi.jyrgi.de/@juergen\" class=\"u-url mention\" rel=\"nofollow noreferrer noopener\" target=\"_blank\">@<span>juergen</span></a></span><br>In a Text the <a href=\"https://hi.jyrgi.de/tags/hashtag\" class=\"mention hashtag\" rel=\"tag nofollow noreferrer noopener\" target=\"_blank\">#<span>HashTag</span></a> keeps capitalized. At the end not:</p><p><a href=\"https://hi.jyrgi.de/tags/hashtag\" class=\"mention hashtag\" rel=\"tag nofollow noreferrer noopener\" target=\"_blank\">#<span>HashTag</span></a></p>"
+  let content = try JSONEncoder().encode(html)
+  let htmlString = try decoder.decode(HTMLString.self, from: content)
+
+  #expect(true == htmlString.hadTrailingTags)
+  #expect(["HashTag"] == htmlString.trailingTagNames)
+  // `tags[].name` arrives as "hashtag"; display must use the original casing.
+  #expect("HashTag" == htmlString.originalName(forTagNamed: "hashtag"))
+  // The inline hashtag stays in the text with its original capitalization,
+  // the trailing one is removed from the text.
+  #expect(htmlString.asRawText.contains("#HashTag keeps capitalized"))
+  #expect(!htmlString.asRawText.hasSuffix("#HashTag"))
 }

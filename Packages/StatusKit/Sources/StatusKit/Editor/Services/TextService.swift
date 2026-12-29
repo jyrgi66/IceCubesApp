@@ -402,7 +402,9 @@ extension StatusEditor {
         rawText = rawText.replacingOccurrences(of: "@\(mention.username)", with: "@\(mention.acct)")
       }
       if status.content.hadTrailingTags {
-        let tagLine = status.tags.map { "#\($0.name)" }.joined(separator: " ")
+        let tagLine = status.tags.map {
+          "#\(status.content.originalName(forTagNamed: $0.name))"
+        }.joined(separator: " ")
         if !tagLine.isEmpty {
           rawText = rawText.isEmpty ? tagLine : "\(rawText)\n\n\(tagLine)"
         }
