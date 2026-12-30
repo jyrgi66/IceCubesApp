@@ -165,7 +165,7 @@ actor NotificationServiceContentProvider {
       }) {
         let client = MastodonClient(server: account.server, oauthToken: account.oauthToken)
         let remoteNotification: Models.Notification = try await client.get(
-          endpoint: Notifications.notification(id: String(localNotification.notificationID)))
+          endpoint: Notifications.notification(id: localNotification.notificationID))
         return remoteNotification
       }
     } catch {

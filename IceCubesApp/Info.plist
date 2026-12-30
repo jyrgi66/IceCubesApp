@@ -6,6 +6,8 @@
 	<string>$(DEVELOPMENT_TEAM).$(BUNDLE_ID_PREFIX).IceCubesApp</string>
 	<key>AppGroup</key>
 	<string>group.$(BUNDLE_ID_PREFIX).IceCubesApp</string>
+	<key>PushRelayEndpoint</key>
+	<string>$(PUSH_RELAY_ENDPOINT)</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

@@ -116,10 +116,6 @@ public struct HandledNotification: Equatable {
 
 @MainActor
 @Observable public class PushNotificationsService: NSObject {
-  enum Constants {
-    static let endpoint = "https://icecubesrelay.fly.dev"
-  }
-
   public static let shared = PushNotificationsService()
 
   private let pushKeys = PushKeys()
@@ -195,7 +191,7 @@ extension PushNotificationsService: UNUserNotificationCenterDelegate {
       let client = MastodonClient(server: account.account.server, oauthToken: account.account.token)
       let notification: Models.Notification =
         try await client.get(
-          endpoint: Notifications.notification(id: String(mastodonPushNotification.notificationID)))
+          endpoint: Notifications.notification(id: mastodonPushNotification.notificationID))
       handledNotification = .init(account: account.account, notification: notification)
     } catch {}
   }
@@ -256,7 +252,7 @@ extension Data {
     guard let pushToken else { return }
     let client = MastodonClient(server: account.server, oauthToken: account.token)
     do {
-      var listenerURL = PushNotificationsService.Constants.endpoint
+      var listenerURL = AppInfo.pushRelayEndpoint
       listenerURL += "/push/"
       listenerURL += pushToken.hexString
       listenerURL += "/\(account.accountName ?? account.server)"
