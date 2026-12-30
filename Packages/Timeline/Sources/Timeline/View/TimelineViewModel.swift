@@ -124,6 +124,18 @@ import SwiftUI
     client?.server ?? "Error"
   }
 
+  // True when the timeline finished loading and has no statuses to display.
+  var isDisplayingEmptyTimeline: Bool {
+    switch statusesState {
+    case let .display(statuses, _):
+      statuses.isEmpty
+    case let .displayWithGaps(items, _):
+      items.isEmpty
+    default:
+      false
+    }
+  }
+
   let pendingStatusesObserver: TimelineUnreadStatusesObserver = .init()
   var marker: Marker.Content?
 
@@ -534,13 +546,15 @@ extension TimelineViewModel: GapLoadingFetcher {
 
   private func updateStatusesState() async {
     let items = await datasource.getFilteredItems()
-    statusesState = .displayWithGaps(items: items, nextPageState: .hasNextPage)
+    let nextPageState: StatusesState.PagingState = await datasource.isEmpty ? .none : .hasNextPage
+    statusesState = .displayWithGaps(items: items, nextPageState: nextPageState)
   }
 
   private func updateStatusesStateWithAnimation() async {
     let items = await datasource.getFilteredItems()
+    let nextPageState: StatusesState.PagingState = await datasource.isEmpty ? .none : .hasNextPage
     withAnimation {
-      statusesState = .displayWithGaps(items: items, nextPageState: .hasNextPage)
+      statusesState = .displayWithGaps(items: items, nextPageState: nextPageState)
     }
   }
 

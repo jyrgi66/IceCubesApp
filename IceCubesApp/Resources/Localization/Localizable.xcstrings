@@ -29876,6 +29876,40 @@
         }
       }
     },
+    "explore.section.trending.links.empty.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Server hat keine Links im Trend zurückgegeben. Möglicherweise unterstützt er diese Funktion nicht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your server did not return any trending links. It may not support this feature."
+          }
+        }
+      }
+    },
+    "explore.section.trending.links.empty.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Links im Trend"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No trending links"
+          }
+        }
+      }
+    },
     "explore.section.trending.posts" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -30110,6 +30144,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "流行標籤"
+          }
+        }
+      }
+    },
+    "explore.section.trending.tags.empty.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Server hat keine Hashtags im Trend zurückgegeben. Möglicherweise unterstützt er diese Funktion nicht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your server did not return any trending hashtags. It may not support this feature."
+          }
+        }
+      }
+    },
+    "explore.section.trending.tags.empty.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Hashtags im Trend"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No trending tags"
           }
         }
       }
@@ -86588,6 +86656,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "流行"
+          }
+        }
+      }
+    },
+    "timeline.trending.empty.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Server hat keine Beiträge im Trend zurückgegeben. Möglicherweise unterstützt er diese Funktion nicht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your server did not return any trending posts. It may not support this feature."
+          }
+        }
+      }
+    },
+    "timeline.trending.empty.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Beiträge im Trend"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No trending posts"
           }
         }
       }

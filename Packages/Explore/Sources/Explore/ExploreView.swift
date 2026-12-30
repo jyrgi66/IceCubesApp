@@ -37,11 +37,6 @@ public struct ExploreView: View {
       List {
         scrollToTopView
         if !isLoaded {
-          QuickAccessView(
-            trendingLinks: trendingLinks,
-            suggestedAccounts: suggestedAccounts,
-            trendingTags: trendingTags
-          )
           loadingView
         } else if !searchQuery.isEmpty {
           if let results = results[searchQuery] {
@@ -85,6 +80,7 @@ public struct ExploreView: View {
         } else {
           QuickAccessView(
             trendingLinks: trendingLinks,
+            trendingStatuses: trendingStatuses,
             suggestedAccounts: suggestedAccounts,
             trendingTags: trendingTags
           )

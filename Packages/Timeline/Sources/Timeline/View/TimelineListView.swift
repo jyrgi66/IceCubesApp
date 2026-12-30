@@ -35,6 +35,17 @@ struct TimelineListView: View {
           }
         TimelineTagGroupheaderView(group: $selectedTagGroup, timeline: $timeline)
         TimelineTagHeaderView(tag: $viewModel.tag)
+        if viewModel.timeline == .trending, viewModel.isDisplayingEmptyTimeline {
+          PlaceholderView(
+            iconName: "chart.line.uptrend.xyaxis",
+            title: "timeline.trending.empty.title",
+            message: "timeline.trending.empty.message"
+          )
+          .listRowSeparator(.hidden)
+          #if !os(visionOS)
+            .listRowBackground(theme.primaryBackgroundColor)
+          #endif
+        }
         switch viewModel.timeline {
         case .remoteLocal:
           StatusesListView(

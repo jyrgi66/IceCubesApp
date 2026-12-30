@@ -16,6 +16,17 @@ public struct TrendingLinksListView: View {
 
   public var body: some View {
     List {
+      if links.isEmpty {
+        PlaceholderView(
+          iconName: "link",
+          title: "explore.section.trending.links.empty.title",
+          message: "explore.section.trending.links.empty.message"
+        )
+        .listRowSeparator(.hidden)
+        #if !os(visionOS)
+          .listRowBackground(theme.primaryBackgroundColor)
+        #endif
+      }
       ForEach(links) { card in
         StatusRowCardView(card: card)
           .environment(\.isCompact, true)
@@ -25,14 +36,16 @@ public struct TrendingLinksListView: View {
           .listRowSeparator(.hidden)
           .padding(.vertical, 8)
       }
-      NextPageView {
-        let nextPage: [Card] = try await client.get(endpoint: Trends.links(offset: links.count))
-        links.append(contentsOf: nextPage)
+      if !links.isEmpty {
+        NextPageView {
+          let nextPage: [Card] = try await client.get(endpoint: Trends.links(offset: links.count))
+          links.append(contentsOf: nextPage)
+        }
+        .listRowSeparator(.hidden)
+        #if !os(visionOS)
+          .listRowBackground(theme.primaryBackgroundColor)
+        #endif
       }
-      .listRowSeparator(.hidden)
-      #if !os(visionOS)
-        .listRowBackground(theme.primaryBackgroundColor)
-      #endif
     }
     #if os(visionOS)
       .listStyle(.insetGrouped)

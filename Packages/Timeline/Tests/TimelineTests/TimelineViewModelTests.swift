@@ -135,6 +135,19 @@ struct Tests {
   }
 
   @Test
+  func emptyFirstPageHasNoNextPage() async throws {
+    let fetcher = MockTimelineStatusFetcher(firstPage: [], nextPages: [])
+    let subject = TimelineViewModel(statusFetcher: fetcher)
+    subject.client = MastodonClient(server: "localhost")
+    await subject.reset()
+
+    await subject.fetchNewestStatuses(pullToRefresh: false)
+
+    #expect(subject.statusesState == .displayWithGaps(items: [], nextPageState: .none))
+    #expect(await fetcher.nextPageCallCount() == 0)
+  }
+
+  @Test
   func hideQuotePostsFiltersLegacyAndNativeQuotes() async throws {
     let normalStatus = makeStatus(id: "normal", hidden: false)
     let legacyQuoteStatus = makeStatus(
