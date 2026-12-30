@@ -28,6 +28,7 @@ public struct AccountMetricsView: View {
   @State private var topStatuses: [Status] = []
   @State private var isLoadingTopStatuses = false
   @State private var isLoading = false
+  @State private var didFailLoading = false
 
   private var taskId: String {
     let accountId = currentAccount.account?.id ?? "none"
@@ -97,12 +98,23 @@ public struct AccountMetricsView: View {
         }
 
         if dailyData.isEmpty {
-          ContentUnavailableView(
-            isLoading ? "Loading metrics…" : "No metrics yet",
-            systemImage: "chart.bar"
-          )
-          .frame(maxWidth: .infinity)
-          .padding(.top, 12)
+          if didFailLoading, !isLoading {
+            ContentUnavailableView(
+              "Couldn't load statistics",
+              systemImage: "exclamationmark.triangle",
+              description: Text(
+                "Your server may not support the notifications API used for statistics.")
+            )
+            .frame(maxWidth: .infinity)
+            .padding(.top, 12)
+          } else {
+            ContentUnavailableView(
+              isLoading ? "Loading metrics…" : "No metrics yet",
+              systemImage: "chart.bar"
+            )
+            .frame(maxWidth: .infinity)
+            .padding(.top, 12)
+          }
         }
       }
       .padding(.horizontal)
@@ -270,8 +282,10 @@ extension AccountMetricsView {
         keepingDays: 90,
         modelContext: modelContext
       )
+      didFailLoading = false
       rebuildMetrics()
     } catch {
+      didFailLoading = true
       rebuildMetrics()
     }
   }
@@ -284,7 +298,7 @@ extension AccountMetricsView {
       modelContext: modelContext
     )
     let groups = try await fetchGroups(
-      sinceId: sinceId.map(String.init),
+      sinceId: sinceId,
       maxId: nil
     )
     metricsStore.upsert(
@@ -318,7 +332,7 @@ extension AccountMetricsView {
       accountId: accountId,
       server: server,
       modelContext: modelContext
-    ).map(String.init)
+    )
 
     while remainingPages > 0 {
       remainingPages -= 1
@@ -333,7 +347,7 @@ extension AccountMetricsView {
         server: server,
         modelContext: modelContext
       )
-      maxId = groups.last?.mostRecentNotificationId.description
+      maxId = groups.last?.mostRecentNotificationId
       oldestDayStart = metricsStore.earliestStoredDayStart(
         accountId: accountId,
         server: server,

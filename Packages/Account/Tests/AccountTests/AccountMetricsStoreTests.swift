@@ -20,14 +20,14 @@ final class AccountMetricsStoreTests: XCTestCase {
       groupKey: "group-1",
       type: "follow",
       count: 2,
-      mostRecentId: 10,
+      mostRecentId: "10",
       date: firstDate
     )
     let secondGroup = try makeNotificationGroup(
       groupKey: "group-2",
       type: "reblog",
       count: 5,
-      mostRecentId: 12,
+      mostRecentId: "12",
       date: secondDate
     )
 
@@ -62,14 +62,14 @@ final class AccountMetricsStoreTests: XCTestCase {
       groupKey: "group-1",
       type: "follow",
       count: 1,
-      mostRecentId: 10,
+      mostRecentId: "10",
       date: firstDate
     )
     let updatedGroup = try makeNotificationGroup(
       groupKey: "group-1",
       type: "follow",
       count: 4,
-      mostRecentId: 15,
+      mostRecentId: "15",
       date: secondDate
     )
 
@@ -91,7 +91,7 @@ final class AccountMetricsStoreTests: XCTestCase {
 
     let saved = stored[0]
     XCTAssertEqual(saved.notificationsCount, 4)
-    XCTAssertEqual(saved.mostRecentNotificationId, 15)
+    XCTAssertEqual(saved.mostRecentNotificationIdString, "15")
     XCTAssertEqual(saved.latestPageNotificationAt, secondDate)
     XCTAssertEqual(saved.dayStart, calendar.startOfDay(for: secondDate))
   }
@@ -111,14 +111,14 @@ final class AccountMetricsStoreTests: XCTestCase {
       groupKey: "recent",
       type: "follow",
       count: 1,
-      mostRecentId: 12,
+      mostRecentId: "12",
       date: recentDate
     )
     let oldGroup = try makeNotificationGroup(
       groupKey: "old",
       type: "follow",
       count: 1,
-      mostRecentId: 10,
+      mostRecentId: "10",
       date: oldDate
     )
 
@@ -139,6 +139,48 @@ final class AccountMetricsStoreTests: XCTestCase {
     let saved = try context.fetch(FetchDescriptor<MetricsNotificationGroup>())
     XCTAssertEqual(saved.count, 1)
     XCTAssertEqual(saved.first?.groupKey, "\(server)|\(accountId)|recent")
+  }
+
+  func testLatestAndOldestStoredNotificationIdsSortByDate() throws {
+    let context = try makeContext()
+    let store = AccountMetricsStore()
+    let accountId = "account-1"
+    let server = "example.com"
+
+    // IDs deliberately run opposite to the dates: lookup must sort by date,
+    // since string IDs (e.g. ULIDs) are not numerically sortable.
+    let newerGroup = try makeNotificationGroup(
+      groupKey: "newer",
+      type: "follow",
+      count: 1,
+      mostRecentId: "01MB1R5ZQ04RK7R1J281ZKR74Y",
+      date: makeDate("2026-01-06T12:00:00.000Z")
+    )
+    let olderGroup = try makeNotificationGroup(
+      groupKey: "older",
+      type: "follow",
+      count: 1,
+      mostRecentId: "99999999999999999999",
+      date: makeDate("2026-01-05T10:00:00.000Z")
+    )
+
+    store.upsert(
+      groups: [newerGroup, olderGroup],
+      accountId: accountId,
+      server: server,
+      modelContext: context
+    )
+
+    XCTAssertEqual(
+      store.latestStoredNotificationId(
+        accountId: accountId, server: server, modelContext: context),
+      "01MB1R5ZQ04RK7R1J281ZKR74Y"
+    )
+    XCTAssertEqual(
+      store.oldestStoredNotificationId(
+        accountId: accountId, server: server, modelContext: context),
+      "99999999999999999999"
+    )
   }
 
   private func makeContext() throws -> ModelContext {
@@ -163,7 +205,7 @@ final class AccountMetricsStoreTests: XCTestCase {
     groupKey: String,
     type: String,
     count: Int,
-    mostRecentId: Int,
+    mostRecentId: String,
     date: Date
   ) throws -> NotificationGroup {
     let formatter = DateFormatter()

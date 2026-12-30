@@ -140,4 +140,31 @@ func testNotificationGroupDecodesCollection() throws {
   #expect(group.type == "added_to_collection")
   #expect(group.statusId == nil)
   #expect(group.collection?.name == "Excellent people")
+  #expect(group.mostRecentNotificationId == "34975861")
+}
+
+@Test
+func testNotificationGroupDecodesStringIDs() throws {
+  // GoToSocial uses ULID string notification IDs instead of JSON numbers.
+  let json = """
+    {
+      "group_key": "favourite-01MB1R5ZQ04RK7R1J281ZKR74Y",
+      "notifications_count": 3,
+      "type": "favourite",
+      "most_recent_notification_id": "01MB1R5ZQ04RK7R1J281ZKR74Y",
+      "page_min_id": "01MB1R5ZQ04RK7R1J281ZKR74X",
+      "page_max_id": "01MB1R5ZQ04RK7R1J281ZKR74Y",
+      "latest_page_notification_at": "2026-06-10T09:42:00.000Z",
+      "sample_account_ids": ["01JB2K5ZQ04RK7R1J281ZKR74Z"],
+      "status_id": "01JB2K5ZQ04RK7R1J281ZKR7500"
+    }
+    """
+
+  let group = try makeDecoder().decode(NotificationGroup.self, from: Data(json.utf8))
+
+  #expect(group.mostRecentNotificationId == "01MB1R5ZQ04RK7R1J281ZKR74Y")
+  #expect(group.pageMinId == "01MB1R5ZQ04RK7R1J281ZKR74X")
+  #expect(group.pageMaxId == "01MB1R5ZQ04RK7R1J281ZKR74Y")
+  #expect(group.statusId == "01JB2K5ZQ04RK7R1J281ZKR7500")
+  #expect(group.notificationsCount == 3)
 }

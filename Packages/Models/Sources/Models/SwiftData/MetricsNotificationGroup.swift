@@ -5,7 +5,10 @@ import SwiftData
   public var groupKey: String = ""
   public var type: String = ""
   public var notificationsCount: Int = 0
+  // Kept for store schema compatibility; IDs are stored as strings because
+  // servers like GoToSocial use non-numeric (ULID) notification IDs.
   public var mostRecentNotificationId: Int = 0
+  public var mostRecentNotificationIdString: String = ""
   public var latestPageNotificationAt: Date = Date()
   public var dayStart: Date = Date()
   public var statusId: String = ""
@@ -16,7 +19,7 @@ import SwiftData
     groupKey: String,
     type: String,
     notificationsCount: Int,
-    mostRecentNotificationId: Int,
+    mostRecentNotificationIdString: String,
     latestPageNotificationAt: Date,
     dayStart: Date,
     statusId: String,
@@ -26,7 +29,7 @@ import SwiftData
     self.groupKey = groupKey
     self.type = type
     self.notificationsCount = notificationsCount
-    self.mostRecentNotificationId = mostRecentNotificationId
+    self.mostRecentNotificationIdString = mostRecentNotificationIdString
     self.latestPageNotificationAt = latestPageNotificationAt
     self.dayStart = dayStart
     self.statusId = statusId

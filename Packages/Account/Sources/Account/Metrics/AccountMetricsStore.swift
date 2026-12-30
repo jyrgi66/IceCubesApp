@@ -32,7 +32,7 @@ struct AccountMetricsStore {
 
       if let existing = try? modelContext.fetch(descriptor).first {
         existing.notificationsCount = group.notificationsCount
-        existing.mostRecentNotificationId = group.mostRecentNotificationId
+        existing.mostRecentNotificationIdString = group.mostRecentNotificationId
         existing.latestPageNotificationAt = group.latestPageNotificationAt.asDate
         existing.dayStart = dayStart
         existing.type = group.type
@@ -42,7 +42,7 @@ struct AccountMetricsStore {
           groupKey: storageKey,
           type: group.type,
           notificationsCount: group.notificationsCount,
-          mostRecentNotificationId: group.mostRecentNotificationId,
+          mostRecentNotificationIdString: group.mostRecentNotificationId,
           latestPageNotificationAt: group.latestPageNotificationAt.asDate,
           dayStart: dayStart,
           statusId: group.statusId ?? "",
@@ -78,30 +78,30 @@ struct AccountMetricsStore {
     accountId: String,
     server: String,
     modelContext: ModelContext
-  ) -> Int? {
+  ) -> String? {
     var descriptor = FetchDescriptor<MetricsNotificationGroup>(
       predicate: #Predicate {
         $0.accountId == accountId && $0.server == server
       },
-      sortBy: [SortDescriptor(\.mostRecentNotificationId, order: .reverse)]
+      sortBy: [SortDescriptor(\.latestPageNotificationAt, order: .reverse)]
     )
     descriptor.fetchLimit = 1
-    return try? modelContext.fetch(descriptor).first?.mostRecentNotificationId
+    return try? modelContext.fetch(descriptor).first?.mostRecentNotificationIdString.nilIfEmpty
   }
 
   func oldestStoredNotificationId(
     accountId: String,
     server: String,
     modelContext: ModelContext
-  ) -> Int? {
+  ) -> String? {
     var descriptor = FetchDescriptor<MetricsNotificationGroup>(
       predicate: #Predicate {
         $0.accountId == accountId && $0.server == server
       },
-      sortBy: [SortDescriptor(\.mostRecentNotificationId, order: .forward)]
+      sortBy: [SortDescriptor(\.latestPageNotificationAt, order: .forward)]
     )
     descriptor.fetchLimit = 1
-    return try? modelContext.fetch(descriptor).first?.mostRecentNotificationId
+    return try? modelContext.fetch(descriptor).first?.mostRecentNotificationIdString.nilIfEmpty
   }
 
   func earliestStoredDayStart(
@@ -121,5 +121,11 @@ struct AccountMetricsStore {
 
   private func metricsGroupKey(groupKey: String, accountId: String, server: String) -> String {
     "\(server)|\(accountId)|\(groupKey)"
+  }
+}
+
+private extension String {
+  var nilIfEmpty: String? {
+    isEmpty ? nil : self
   }
 }

@@ -269,7 +269,7 @@ public final class NotificationsListDataSource {
     let results = try await fetchGroupedNotifications(
       client: client,
       sinceId: nil,
-      maxId: String(lastGroup.mostRecentNotificationId),
+      maxId: lastGroup.mostRecentNotificationId,
       selectedType: selectedType
     )
 
@@ -480,7 +480,7 @@ public final class NotificationsListDataSource {
         consolidated.append(
           ConsolidatedNotification(
             notifications: [],
-            mostRecentNotificationId: String(group.mostRecentNotificationId),
+            mostRecentNotificationId: group.mostRecentNotificationId,
             type: notificationType,
             createdAt: group.latestPageNotificationAt,
             accounts: accounts,
@@ -496,7 +496,7 @@ public final class NotificationsListDataSource {
       lastGroup: results.notificationGroups.last,
       hasMore: results.notificationGroups.count >= 40,
       latestNotificationId: results.notificationGroups.first.map {
-        String($0.mostRecentNotificationId)
+        $0.mostRecentNotificationId
       }
     )
   }
