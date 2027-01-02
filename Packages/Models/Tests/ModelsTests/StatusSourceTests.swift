@@ -4,88 +4,39 @@ import Testing
 @testable import Models
 
 @Test
-func testStatusDecodesSourceText() throws {
-  // GoToSocial exposes the Markdown source of a status in `text` and its
-  // format in `content_type`.
+func testStatusSourceDecodesTextAndSpoilerText() throws {
   let json = """
     {
-      "id": "01MAJ540WH8VBT251SBRZVKSEQ",
-      "created_at": "2026-12-23T19:12:48.021Z",
-      "content": "<p>Testing <strong>bold</strong></p>",
-      "text": "Testing **bold**\\n",
-      "content_type": "text/markdown",
-      "account": {
-        "id": "01Q5FRGVMA0HYVEFQ2FXT0FN3K",
-        "username": "juergen",
-        "acct": "juergen",
-        "avatar": "https://hi.jyrgi.de/avatar.jpeg",
-        "header": "https://hi.jyrgi.de/header.jpeg",
-        "note": "",
-        "created_at": "2026-11-08T17:21:54.000Z",
-        "fields": [],
-        "locked": true,
-        "emojis": [],
-        "bot": false
-      },
-      "media_attachments": [],
-      "mentions": [],
-      "replies_count": 0,
-      "reblogs_count": 0,
-      "favourites_count": 0,
-      "emojis": [],
-      "visibility": "direct",
+      "id": "01a2cefc-4815-7dc0-b922-f40e821c21a1",
       "spoiler_text": "",
-      "sensitive": false,
-      "tags": []
+      "text": "Liebe Fedizens,\\r\\n\\r\\nich wünsche euch allen ein gutes **Neues Jahr 2027**."
     }
     """
 
   let decoder = JSONDecoder()
   decoder.keyDecodingStrategy = .convertFromSnakeCase
-  let status = try decoder.decode(Status.self, from: Data(json.utf8))
+  let source = try decoder.decode(StatusSource.self, from: Data(json.utf8))
 
-  #expect("Testing **bold**\n" == status.text)
-  #expect("text/markdown" == status.contentType)
+  #expect(source.id == "01a2cefc-4815-7dc0-b922-f40e821c21a1")
+  #expect(
+    source.text
+      == "Liebe Fedizens,\r\n\r\nich wünsche euch allen ein gutes **Neues Jahr 2027**.")
+  #expect(source.spoilerText == "")
 }
 
 @Test
-func testStatusDecodesWithoutSourceText() throws {
-  // Servers that don't provide a source text (e.g. Mastodon) must still decode.
+func testStatusSourceDecodesWithoutSpoilerText() throws {
   let json = """
     {
       "id": "1",
-      "created_at": "2026-12-23T19:12:48.021Z",
-      "content": "<p>Plain status</p>",
-      "account": {
-        "id": "2",
-        "username": "juergen",
-        "acct": "juergen",
-        "avatar": "https://hi.jyrgi.de/avatar.jpeg",
-        "header": "https://hi.jyrgi.de/header.jpeg",
-        "note": "",
-        "created_at": "2026-11-08T17:21:54.000Z",
-        "fields": [],
-        "locked": true,
-        "emojis": [],
-        "bot": false
-      },
-      "media_attachments": [],
-      "mentions": [],
-      "replies_count": 0,
-      "reblogs_count": 0,
-      "favourites_count": 0,
-      "emojis": [],
-      "visibility": "public",
-      "spoiler_text": "",
-      "sensitive": false,
-      "tags": []
+      "text": "Plain source"
     }
     """
 
   let decoder = JSONDecoder()
   decoder.keyDecodingStrategy = .convertFromSnakeCase
-  let status = try decoder.decode(Status.self, from: Data(json.utf8))
+  let source = try decoder.decode(StatusSource.self, from: Data(json.utf8))
 
-  #expect(nil == status.text)
-  #expect(nil == status.contentType)
+  #expect(source.text == "Plain source")
+  #expect(source.spoilerText == nil)
 }

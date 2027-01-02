@@ -23,6 +23,7 @@ extension StatusEditor {
       & MediaDescriptionService.Client
       & PostingService.Client
       & CustomEmojiService.Client
+      & StatusSourceService.Client
     var client: (any EditorClient)?
     var currentAccount: Account? {
       didSet {
@@ -70,6 +71,7 @@ extension StatusEditor {
     private let mediaDescriptionService = MediaDescriptionService()
     private let postingService = PostingService()
     private let customEmojiService = CustomEmojiService()
+    private let statusSourceService = StatusSourceService()
     private var suggestedTask: Task<Void, Never>?
     private var hasConfigured = false
     private var mediaUploadPolicy: MediaUploadService.UploadPolicy {
@@ -413,12 +415,62 @@ extension StatusEditor {
             originalImage: nil
           )
         }
+        let initialText = textState.statusText.string
+        let initialSpoilerOn = spoilerOn
+        let initialSpoilerText = spoilerText
+        Task {
+          await fetchAndApplySource(
+            for: status,
+            initialText: initialText,
+            initialSpoilerOn: initialSpoilerOn,
+            initialSpoilerText: initialSpoilerText
+          )
+        }
       default:
         break
       }
     }
 
     // Text processing handled by TextEditingService.
+
+    /// Applies the original source of the status, fetched from
+    /// `GET /api/v1/statuses/:id/source`, to the editor text and the content
+    /// warning. Keeps the current values when the fetch fails, the mode
+    /// changed, or the user already modified the respective field while the
+    /// request was in flight.
+    func fetchAndApplySource(
+      for status: Status,
+      initialText: String,
+      initialSpoilerOn: Bool,
+      initialSpoilerText: String
+    ) async {
+      guard let client else { return }
+      guard let source = await statusSourceService.fetchSource(for: status, client: client)
+      else {
+        return
+      }
+      guard case .edit(let editedStatus) = mode, editedStatus.id == status.id else { return }
+
+      if textState.statusText.string == initialText {
+        let sourceText = statusSourceService.trimmingTrailingWhitespace(source.text)
+        if !sourceText.isEmpty {
+          textEditingService.updateStatusText(
+            .init(string: sourceText),
+            selection: .init(location: sourceText.utf16.count, length: 0),
+            in: self
+          )
+        }
+      }
+
+      if let sourceSpoilerText = source.spoilerText,
+        spoilerOn == initialSpoilerOn,
+        spoilerText == initialSpoilerText
+      {
+        let trimmed = statusSourceService.trimmingTrailingWhitespace(sourceSpoilerText)
+        spoilerOn = !trimmed.isEmpty
+        spoilerText = trimmed
+      }
+    }
 
     // MARK: - Shar sheet / Item provider
 
